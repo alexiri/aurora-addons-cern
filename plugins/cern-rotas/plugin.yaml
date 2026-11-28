@@ -1,6 +1,6 @@
 package:
   id: cern-rotas
-  version: 0.1.1
+  version: 0.2.0
   contract: 1
   min_core: 0.1.0
   publisher: cern
@@ -15,7 +15,7 @@ apps:
       category: scheduling
       api_docs: https://asm.cern.ch
       connect_note:
-        text: "Enter the ASM team ID of the rota (the team's number in the address of its planning page on asm.cern.ch; the Linux rota is 14651), then rename the connection after the rota, for example \"Linux rota\": that name is how the agent tells your rotas apart."
+        text: "Name the rota, for example \"Linux rota\": that name is how the agent tells your rotas apart. Then enter its ASM team ID (the team's number in the address of its planning page on asm.cern.ch; the Linux rota is 14651)."
         url: https://asm.cern.ch
     metadata:
       - { name: team_id }
@@ -23,6 +23,12 @@ apps:
       - id: team
         kind: fields
         fields:
+          - name: name
+            label: Rota name
+            type: text
+            store: label
+            required: true
+            placeholder: "Linux rota"
           - name: team_id
             label: ASM team ID
             type: text

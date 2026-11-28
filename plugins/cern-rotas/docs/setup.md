@@ -39,11 +39,15 @@ EOS `13188`, CERNBox `12808`, FTS `15109`, CVMFS `26501157`.
 
 1. Approve the package (an instance administrator reviews it once: it can make `GET` requests to
    three paths under `https://asm.cern.ch/api/teams/`, listed in the approval).
-2. Connect **CERN Rota** and enter the **ASM team ID**. Aurora does not check it when you connect
-   (the check would need the private address above). A wrong ID shows up as empty answers.
-3. **Rename the connection** after the rota, for example "Linux rota" (the connection's menu,
-   **Rename**). The agent sees that name and nothing else to tell your rotas apart.
-4. Give the agent access to the connection, as for any other app.
+2. Connect **CERN Rota**. Fill in:
+   - **Rota name**, for example "Linux rota". It names the connection, and it is the only thing the agent sees to
+     tell your rotas apart. Reconnecting lets you change it.
+   - **ASM team ID**. Aurora does not check it when you connect, because the check would need the private address
+     above. A wrong ID shows up as empty answers.
+3. Give the agent access to the connection, as for any other app.
+
+Connections made with version 0.1 keep their name. Rename them in the connection's menu if they still all say "CERN
+Rota".
 
 ## What it can and cannot do
 
