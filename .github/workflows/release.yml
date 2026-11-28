@@ -18,7 +18,9 @@ env:
   # gateway LDAP lane included); the repository has no releases to download. Bump it deliberately,
   # in a reviewed change, and note that a CLI that builds archives differently changes the
   # "unsigned sha256" in releases/*.release (the drift check then fails until re-recorded).
-  AURORA_REV: c1b315d796f3065165ebb0a0d011241294ae9aa1
+  # 2026-11-28: moved to a master with fields[].store: label (FIX-194), which cern-rotas 0.2.0 needs.
+  # The only archive change since the previous pin skips .github folders, which no package here has.
+  AURORA_REV: 1e9f0c3443131e8ddae8527345a1e12b5011d91e
 
 jobs:
   build:
