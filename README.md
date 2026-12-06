@@ -66,8 +66,9 @@ their names.)
 
 Pull requests and forks build and test without the secret; signing is skipped and nothing is published.
 
-CI builds the `aurora` CLI from source at the commit pinned in `AURORA_REV` of the workflow (the
-Aurora repository publishes no binary releases yet). Changing the pin is a reviewed change.
+CI downloads the `aurora` CLI and the `aurora-gateway` binary (which `aurora plugin test` runs) from the
+Aurora release pinned in `AURORA_CLI_TAG` of the workflow, and installs each only when it matches its
+pinned sha256. Use the same release locally. Changing the pin is a reviewed change.
 
 ## Trust
 

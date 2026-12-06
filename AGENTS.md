@@ -36,11 +36,17 @@ dist/                          build output, ignored by git
 
 ## The tools
 
-The `aurora` CLI and the `aurora-gateway` binary both come from the Aurora repository, which publishes no binaries for them: build them from an Aurora checkout (`aurora-cli` and `aurora-gateway`). CI builds them at the commit in `AURORA_REV` of the workflow.
+Two binaries, both from a `cli-v<version>` release of the Aurora repository: `aurora-linux-x86_64` (the `aurora` CLI) and `aurora-gateway-linux-x86_64` (`aurora plugin test` runs it), each with a `.sha256` beside it. CI pins the release in `AURORA_CLI_TAG` of the workflow, with the sha256 of each binary, and installs a binary only when it matches. Use the same release locally, so a build gives the bytes CI will check:
 
 ```sh
-export AURORA=/path/to/aurora/target/debug/aurora
-export AURORA_GATEWAY_BIN=/path/to/aurora/target/debug/aurora-gateway
+tag=cli-v0.2.0      # AURORA_CLI_TAG in .github/workflows/release.yml
+mkdir -p ~/aurora-bin && cd ~/aurora-bin
+for b in aurora aurora-gateway; do
+  curl -fsSLO "https://github.com/alexiri/aurora/releases/download/$tag/$b-linux-x86_64"
+  curl -fsSLO "https://github.com/alexiri/aurora/releases/download/$tag/$b-linux-x86_64.sha256"
+  sha256sum -c "$b-linux-x86_64.sha256" && install -m 755 "$b-linux-x86_64" "$b"
+done
+export AURORA=~/aurora-bin/aurora AURORA_GATEWAY_BIN=~/aurora-bin/aurora-gateway
 
 scripts/release.sh check                  # everything CI does without the key: fixtures, build, manifest drift
 $AURORA plugin test plugins/<id>          # the fixtures of one package
@@ -194,7 +200,7 @@ Each package has its own `package.version`. Releases of the repository are numbe
 
 Aurora activates an update with identical or narrower permissions on the administrator's approval, and sends a widening (a new host, a new tool, a dropped protection, a new LDAP attribute) through the full review. Text for agents is not a widening. Say in the commit which kind the change is.
 
-`min_core` cannot yet tell Aurora that a package needs a newer feature. When one does, raise `AURORA_REV` in the workflow in its own commit, and name the requirement in the setup guide.
+When a package needs an Aurora feature newer than its `min_core`, raise `min_core` to the Aurora version that has it: an older Aurora then does not offer the version instead of refusing it. If the pinned CLI release is older than that, raise the pin first, in its own commit. (`cern-rotas` needs a feature that arrived between Aurora 0.1.0 and 0.2.0 and still says `min_core: 0.1.0`; its next minor version should say 0.2.0.)
 
 A new connect field must leave existing connections working, and the guide says what happens to them (see the last paragraph of "Connect it" in `cern-rotas`).
 
@@ -213,4 +219,4 @@ Never move or reuse a tag, never edit or delete a record or a published release,
 - Don't change a package without raising its version.
 - Don't widen what a package reaches (a host, a path, a method, an attribute) or remove `block_untooled` as a side effect of another change. A widening is its own change, agreed with the maintainer and named in the commit.
 - Don't put real names, logins, phone numbers, tokens or internal addresses in fixtures, examples or commit messages. Team IDs and host names that the service itself publishes are fine.
-- Don't change `AURORA_REV`, `scripts/release.sh` or the workflow together with a package change.
+- Don't change the pinned CLI release, `scripts/release.sh` or the workflow together with a package change.

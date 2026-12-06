@@ -14,13 +14,17 @@ permissions:
 
 env:
   # The `aurora` CLI and the `aurora-gateway` binary (`aurora plugin test` runs the gateway's
-  # check-snapshot) are built from source at this commit of github.com/alexiri/aurora (master, the
-  # gateway LDAP lane included); the repository has no releases to download. Bump it deliberately,
-  # in a reviewed change, and note that a CLI that builds archives differently changes the
-  # "unsigned sha256" in releases/*.release (the drift check then fails until re-recorded).
-  # 2026-11-28: moved to a master with fields[].store: label (FIX-194), which cern-rotas 0.2.0 needs.
-  # The only archive change since the previous pin skips .github folders, which no package here has.
-  AURORA_REV: 1e9f0c3443131e8ddae8527345a1e12b5011d91e
+  # check-snapshot) are the release binaries of github.com/alexiri/aurora: the release named in
+  # AURORA_CLI_TAG carries aurora-linux-x86_64 and aurora-gateway-linux-x86_64, each with a .sha256
+  # beside it. The two sha256 values below are the first field of those files; a binary is installed
+  # only when it matches. Raise the tag and both values together, deliberately, in a reviewed change,
+  # and note that a CLI that builds archives differently changes the "unsigned sha256" in
+  # releases/*.release (the drift check then fails until re-recorded).
+  # 2026-12-06: cli-v0.2.0, the first release that carries aurora-gateway. It builds the recorded
+  # versions (cern-maps 0.1.4, cern-phonebook 0.1.2, cern-rotas 0.2.0) to the recorded bytes.
+  AURORA_CLI_TAG: cli-v0.2.0
+  AURORA_CLI_SHA256: 30a864e518bcccf4662b8aafa6e8c7f9c3fba683de0b1e6659469f3708efb57e
+  AURORA_GATEWAY_SHA256: 91e952c3de7cad65f29a62592639017139a8b1b153ed1e50b634149e69a29a94
 
 jobs:
   build:
@@ -28,20 +32,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: aurora CLI (cache)
-        id: aurora-cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/bin/aurora
-            ~/.cargo/bin/aurora-gateway
-          key: aurora-cli-${{ env.AURORA_REV }}
-      - name: aurora CLI (build from source)
-        if: steps.aurora-cache.outputs.cache-hit != 'true'
-        run: cargo install --locked --git https://github.com/alexiri/aurora --rev "$AURORA_REV" aurora-cli aurora-gateway
+      - name: aurora CLI and gateway (release binaries, each checked against its pinned sha256)
+        run: |
+          set -eu
+          base="https://github.com/alexiri/aurora/releases/download/$AURORA_CLI_TAG"
+          tmp="$(mktemp -d)"
+          mkdir -p "$HOME/aurora-bin"
+          curl -fsSL "$base/aurora-linux-x86_64" -o "$tmp/aurora"
+          curl -fsSL "$base/aurora-gateway-linux-x86_64" -o "$tmp/aurora-gateway"
+          printf '%s  %s\n' "$AURORA_CLI_SHA256" "$tmp/aurora" "$AURORA_GATEWAY_SHA256" "$tmp/aurora-gateway" | sha256sum -c -
+          install -m 755 "$tmp/aurora" "$tmp/aurora-gateway" "$HOME/aurora-bin/"
+          echo "$HOME/aurora-bin" >> "$GITHUB_PATH"
       - name: build, fixture tests, manifest drift
         run: |
-          aurora --version || true
+          aurora --version
+          aurora-gateway --version
           scripts/release.sh check
       - name: unsigned archives (convenience, never referenced by the manifest)
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
@@ -67,17 +72,17 @@ jobs:
         run: |
           git fetch origin main
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::tag $GITHUB_REF_NAME is not a commit of main"; exit 1; }
-      - name: aurora CLI (cache)
-        id: aurora-cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/bin/aurora
-            ~/.cargo/bin/aurora-gateway
-          key: aurora-cli-${{ env.AURORA_REV }}
-      - name: aurora CLI (build from source)
-        if: steps.aurora-cache.outputs.cache-hit != 'true'
-        run: cargo install --locked --git https://github.com/alexiri/aurora --rev "$AURORA_REV" aurora-cli aurora-gateway
+      - name: aurora CLI and gateway (release binaries, each checked against its pinned sha256)
+        run: |
+          set -eu
+          base="https://github.com/alexiri/aurora/releases/download/$AURORA_CLI_TAG"
+          tmp="$(mktemp -d)"
+          mkdir -p "$HOME/aurora-bin"
+          curl -fsSL "$base/aurora-linux-x86_64" -o "$tmp/aurora"
+          curl -fsSL "$base/aurora-gateway-linux-x86_64" -o "$tmp/aurora-gateway"
+          printf '%s  %s\n' "$AURORA_CLI_SHA256" "$tmp/aurora" "$AURORA_GATEWAY_SHA256" "$tmp/aurora-gateway" | sha256sum -c -
+          install -m 755 "$tmp/aurora" "$tmp/aurora-gateway" "$HOME/aurora-bin/"
+          echo "$HOME/aurora-bin" >> "$GITHUB_PATH"
       - name: a version is published once
         env:
           GH_TOKEN: ${{ github.token }}
