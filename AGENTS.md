@@ -200,7 +200,7 @@ Each package has its own `package.version`. Releases of the repository are numbe
 
 Aurora activates an update with identical or narrower permissions on the administrator's approval, and sends a widening (a new host, a new tool, a dropped protection, a new LDAP attribute) through the full review. Text for agents is not a widening. Say in the commit which kind the change is.
 
-When a package needs an Aurora feature newer than its `min_core`, raise `min_core` to the Aurora version that has it: an older Aurora then does not offer the version instead of refusing it. If the pinned CLI release is older than that, raise the pin first, in its own commit. (`cern-rotas` needs a feature that arrived between Aurora 0.1.0 and 0.2.0 and still says `min_core: 0.1.0`; its next minor version should say 0.2.0.)
+When a package needs an Aurora feature newer than its `min_core`, raise `min_core` to the Aurora version that has it: an older Aurora then does not offer the version instead of refusing it. If the pinned CLI release is older than that, raise the pin first, in its own commit. Say so in the setup guide, and make it a minor version: it is a new requirement for the operator. `cern-rotas` does this from 0.3.0 (`min_core: 0.2.0`, for its `store: label` field).
 
 A new connect field must leave existing connections working, and the guide says what happens to them (see the last paragraph of "Connect it" in `cern-rotas`).
 

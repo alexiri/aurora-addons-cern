@@ -25,7 +25,7 @@ documented in Aurora's `docs/22-addon-repos.md`.
 ```
 aurora-addons.yaml          the repository manifest Aurora reads (generated, committed)
 plugins/<id>/               one package: plugin.yaml, docs/setup.md, assets/icon.png (+ icon-dark.png), tests/*.yaml
-releases/<id>-<ver>.release the immutable record of a published version: tag, sha256 (signed), size, unsigned sha256
+releases/<id>-<ver>.release the immutable record of a published version: tag, sha256 (signed), size, unsigned sha256, min_core
 scripts/manifest-head.yaml  the fixed top of the manifest (repo info, publisher, the PUBLIC signing key)
 scripts/release.sh          build, test, sign, record and manifest generation
 .github/workflows/release.yml  CI: verify on every push; sign and publish on a v* tag (a release, v1, v2, …)

@@ -20,6 +20,8 @@
 # A version is immutable. `record` refuses to change a record that exists: fix a mistake with a new
 # version in plugins/<id>/plugin.yaml. The record keeps the sha256 of the unsigned build too, so CI,
 # which has no key, still detects a source change that was not re-recorded (the build is deterministic).
+# It also keeps the version's min_core, so raising min_core in plugin.yaml never changes what the
+# manifest says about an earlier version.
 #
 # Releases of this repository are numbered on their own, v1, v2, v3, …, independently of the package
 # versions: one release (one tag, one GitHub Release) carries every package version recorded since
@@ -123,7 +125,8 @@ version=$ver
 tag=$tag
 unsigned_sha256=$(cat "$DIST/$id-$ver.unsigned.sha256")
 sha256=$(sha256sum "$a" | cut -d' ' -f1)
-size=$(stat -c %s "$a")"
+size=$(stat -c %s "$a")
+min_core=$(pkg_field "$dir/plugin.yaml" min_core)"
     if [ -f "$r" ]; then
       [ "$(cat "$r")" = "$new" ] || die "record: $r exists with different content; a published version is immutable, bump the version of $id"
       echo "record $r unchanged"
@@ -155,7 +158,10 @@ manifest_text() {
       echo "        package: https://github.com/$REPO_SLUG/releases/download/$tag/$id-$ver.aurora-plugin"
       echo "        sha256: $(record_get "$r" sha256)"
       echo "        size_bytes: $(record_get "$r" size)"
-      echo "        min_core: \"$(pkg_field "$dir/plugin.yaml" min_core)\""
+      # a version keeps the min_core it was recorded with; the records up to release v4 predate
+      # the field and were all made with min_core 0.1.0
+      mc="$(record_get "$r" min_core)"
+      echo "        min_core: \"${mc:-0.1.0}\""
     done
     [ -n "$found" ] || die "$id has no release record: run scripts/release.sh all --key <private key> and commit the result"
   done

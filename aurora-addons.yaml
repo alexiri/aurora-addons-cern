@@ -69,11 +69,11 @@ addons:
     name: "CERN Rotas"
     description: "See who is on duty in a CERN rota and who is next, from the CERN Accelerator Schedule Management service (asm.cern.ch); read-only and keyless, one rota per connection"
     versions:
-      "0.2.1":
-        package: https://github.com/alexiri/aurora-addons-cern/releases/download/v5/cern-rotas-0.2.1.aurora-plugin
-        sha256: 952acafd69362111c158d5aa5948e50583a8e898b6e76a5298528045b03bcbe0
-        size_bytes: 21585
-        min_core: "0.1.0"
+      "0.3.0":
+        package: https://github.com/alexiri/aurora-addons-cern/releases/download/v5/cern-rotas-0.3.0.aurora-plugin
+        sha256: b7f472c642278e12ce57c88a7c627f48617ea9db1d23399e2c4c795e2a0a888c
+        size_bytes: 21675
+        min_core: "0.2.0"
       "0.2.0":
         package: https://github.com/alexiri/aurora-addons-cern/releases/download/v4/cern-rotas-0.2.0.aurora-plugin
         sha256: 84923556bba1391638f49ca310533d186b49a308e4751070377bed4cf63f5a83

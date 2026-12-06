@@ -1,8 +1,9 @@
 package:
   id: cern-rotas
-  version: 0.2.1
+  version: 0.3.0
   contract: 1
-  min_core: 0.1.0
+  # 0.2.0 is the first Aurora release with `store: label` (the Rota name field below).
+  min_core: 0.2.0
   publisher: cern
   name: CERN Rotas
   description: See who is on duty in a CERN rota and who is next, from the CERN Accelerator Schedule Management service (asm.cern.ch); read-only and keyless, one rota per connection

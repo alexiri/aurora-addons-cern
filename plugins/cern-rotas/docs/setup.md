@@ -11,6 +11,8 @@ once per rota and name each connection after its rota.
 
 ## Before you connect it (the operator of this Aurora installation)
 
+This version needs Aurora 0.2.0 or later; an older Aurora does not offer it.
+
 `asm.cern.ch` is only reachable from inside CERN's network, and two gateway settings are needed:
 
 1. **Allow the private address.** `asm.cern.ch` resolves to a private address (`172.18.x.x`),
