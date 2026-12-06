@@ -1,6 +1,6 @@
 package:
   id: cern-rotas
-  version: 0.2.0
+  version: 0.2.1
   contract: 1
   min_core: 0.1.0
   publisher: cern
@@ -61,6 +61,7 @@ apps:
           - { id: get_roles, name: "The rota's roles and handover times", host: asm.cern.ch, path: /api/teams/*/roles, methods: [GET],
               description: "The rota's role definitions (name, usual handover day and time) and ASM's generic availability roles." }
     agent:
+      summary: "See who is on duty in a CERN rota now, who is next, and the assignments of the coming seven days."
       instructions: |
         Each account is one rota. With several, send x-aurora-connection-id: <id> of the rota asked
         about (a 409 multiple_connections lists them). Pick it by its label; if no label names it,

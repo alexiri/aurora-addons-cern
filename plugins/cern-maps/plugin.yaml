@@ -1,6 +1,6 @@
 package:
   id: cern-maps
-  version: 0.1.4
+  version: 0.1.5
   contract: 1
   min_core: 0.1.0
   publisher: cern
@@ -57,12 +57,18 @@ apps:
     tools:
       read:
         items:
-          - { id: search_places, name: "Search buildings, rooms and points of interest", host: maps.cern.ch, path: /api/search, methods: [GET] }
-          - { id: get_place, name: "Get the details and position of a place", host: maps.cern.ch, path: /arcgis/rest/services/Hosted/LOC_MAPCERN/FeatureServer/0/query, methods: [GET] }
-          - { id: geocode, name: "Find a building by its number or name", host: maps.cern.ch, path: /arcgis/rest/services/Batiments/GeocodeServer/findAddressCandidates, methods: [GET] }
-          - { id: get_travel_modes, name: "List the routing travel modes (walk, bike, car)", host: maps.cern.ch, path: /arcgis/rest/services/Routing/NetworkAnalysis/NAServer/Route, methods: [GET] }
-          - { id: get_directions, name: "Route between two points with travel times", host: maps.cern.ch, path: /arcgis/rest/services/Routing/NetworkAnalysis/NAServer/Route/solve, methods: [GET] }
+          - { id: search_places, name: "Search buildings, rooms and points of interest", host: maps.cern.ch, path: /api/search, methods: [GET],
+              description: "Searches places by name or number (a room, an auditorium, a restaurant). Each hit has a link to its details." }
+          - { id: get_place, name: "Get the details and position of a place", host: maps.cern.ch, path: /arcgis/rest/services/Hosted/LOC_MAPCERN/FeatureServer/0/query, methods: [GET],
+              description: "Returns one place's details and its position, from the link a search hit gives." }
+          - { id: geocode, name: "Find a building by its number or name", host: maps.cern.ch, path: /arcgis/rest/services/Batiments/GeocodeServer/findAddressCandidates, methods: [GET],
+              description: "Returns the position of a building from its number or name. Rooms are not found here; search for them." }
+          - { id: get_travel_modes, name: "List the routing travel modes (walk, bike, car)", host: maps.cern.ch, path: /arcgis/rest/services/Routing/NetworkAnalysis/NAServer/Route, methods: [GET],
+              description: "Lists the travel modes the route solver knows: walking, cycling, driving and step-free." }
+          - { id: get_directions, name: "Route between two points with travel times", host: maps.cern.ch, path: /arcgis/rest/services/Routing/NetworkAnalysis/NAServer/Route/solve, methods: [GET],
+              description: "Returns a route between positions: the distance, the travel time for the chosen mode and the steps." }
     agent:
+      summary: "Find buildings, rooms and places on the CERN sites, and get directions with walking, cycling or driving times."
       instructions: |
         Plain GET requests to https://maps.cern.ch, no sign-in. Aurora adds the format and the
         settings; send only what is shown. Every position is x,y (Swiss LV95) and comes only from

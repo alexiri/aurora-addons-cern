@@ -7,7 +7,7 @@ repo:
   name: CERN addons
   description: >-
     Aurora app packages for CERN services: the CERN Phonebook (people and e-groups from the central
-    directory) and CERN Maps (buildings, rooms, directions).
+    directory), CERN Maps (buildings, rooms, directions) and CERN Rotas (who is on duty).
   homepage: https://github.com/alexiri/aurora-addons-cern
   contact: https://github.com/alexiri/aurora-addons-cern/issues
 
